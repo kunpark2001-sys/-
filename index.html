@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>V20.5 인터랙티브 성경 공부: 에어-클린 마스터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Nanum+Myeongjo:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #2563eb; 
+            --primary-light: #eff6ff;
+            --primary-dark: #1e3a8a;
+            --bg: #f1f5f9; 
+            --app-bg: #f8fafc; 
+        }
+        * { box-sizing: border-box; } 
+        
+        body { 
+            background-color: var(--bg); margin: 0; padding: 0; 
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; height: 100dvh; 
+            font-family: 'Noto Sans KR', sans-serif; overflow: hidden;
+        }
+
+        .theme-text { color: var(--primary); }
+        .theme-text-dark { color: var(--primary-dark); }
+        .theme-bg-light { background-color: var(--primary-light); }
+        .theme-border { border-color: var(--primary); }
+
+        .app-container {
+            width: 100vw; height: 100vh; height: 100dvh;
+            background-color: var(--app-bg);
+            display: flex; overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        .app-container::-webkit-scrollbar { display: none; }
+
+        @media (min-width: 768px) {
+            .app-container {
+                width: 450px; height: 90vh;
+                border-radius: 2.5rem;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+                border: 10px solid #1e293b;
+            }
+        }
+
+        .slide-section {
+            flex: 0 0 100%; width: 100%; height: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always; 
+            display: flex; flex-direction: column;
+            position: relative; overflow: hidden; 
+        }
+
+        .section-content {
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 3rem 1.5rem 2rem 1.5rem;
+            display: flex; flex-direction: column;
+        }
+
+        .nav-footer {
+            flex-shrink: 0; 
+            padding: 1.2rem 1.5rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(15px);
+            display: flex; justify-content: space-between; gap: 1rem;
+            border-top: 1px solid #e2e8f0; z-index: 40;
+        }
+
+        .btn-nav { padding: 0.9rem 1rem; border-radius: 1.2rem; font-weight: 700; font-size: 0.85rem; transition: 0.3s; flex: 1; text-align: center; cursor: pointer; }
+        .btn-next { background-color: var(--primary); color: white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .btn-prev { background-color: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.9); z-index: 100; backdrop-filter: blur(10px);
+            justify-content: center; align-items: center; padding: 1.5rem;
+        }
+        .active-overlay { display: flex; animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .detail-card {
+            background: white; border-radius: 2.5rem; width: 100%; max-width: 450px; 
+            max-height: 85vh; overflow-y: auto; padding: 2.5rem; position: relative;
+        }
+
+        .myeongjo { font-family: 'Nanum Myeongjo', serif; }
+        .masking { background: #cbd5e1; color: transparent; border-radius: 4px; padding: 0 4px; transition: 0.3s; cursor: pointer; }
+        .masking.revealed { color: var(--primary); background: transparent; }
+
+        @media print {
+            body, html { background: white; height: auto; display: block; overflow: visible; }
+            .app-container { width: 100%; height: auto; display: block; border: none; box-shadow: none; overflow: visible; }
+            .slide-section, .section-content { display: block; height: auto; overflow: visible; }
+            .slide-section { page-break-after: always; padding: 0; scroll-snap-align: none; }
+            .section-content { padding: 2rem; }
+            .nav-footer, .no-print { display: none !important; }
+            .overlay { display: block !important; position: static !important; background: white !important; padding: 0 !important; height: auto !important; }
+            .detail-card { box-shadow: none !important; border-bottom: 2px solid #eee; margin-bottom: 3rem; max-height: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <section class="slide-section" id="sec0">
+            <div class="section-content bg-white flex flex-col justify-between text-center">
+                <div></div> <div class="my-auto flex flex-col items-center">
+                    <div class="inline-block px-4 py-1.5 rounded-full theme-bg-light theme-text text-[10px] font-black tracking-widest mb-6">
+                        예수교장로회 | 2021. 05. 23
+                    </div>
+                    <h1 class="text-3xl font-black text-slate-900 myeongjo leading-tight mb-4 tracking-tighter">인자한 사랑으로 다스리시는 하나님</h1>
+                    <p class="theme-text font-bold text-sm mb-16 italic">호세아 1:2, 2:19-23</p>
+                    <div class="flex flex-col items-center gap-2 text-slate-300">
+                        <p class="text-[10px] font-bold uppercase tracking-widest">Swipe Left</p>
+                        <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                    </div>
+                </div>
+                <div class="mt-auto pb-4">
+                    <p class="text-[10px] font-bold text-slate-400 tracking-widest uppercase">목회 AI 연구소 제공</p>
+                </div>
+            </div>
+            <div class="nav-footer">
+                <div></div>
+                <button onclick="scrollToSec(1)" class="btn-nav btn-next">학습 시작 →</button>
+            </div>
+        </section>
+
+        <section class="slide-section" id="sec1">
+            <div class="section-content bg-slate-50">
+                <h2 class="text-xl font-black theme-text-dark mb-8 border-l-4 theme-border pl-3">강해 주해</h2>
+                <div class="space-y-4">
+                    <div onclick="openCard('lect1')" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm transition cursor-pointer" onmouseover="this.style.backgroundColor='var(--primary-light)'" onmouseout="this.style.backgroundColor='white'">
+                        <span class="theme-text font-black text-[9px] tracking-widest">호세아 1:2</span>
+                        <h3 class="font-bold text-slate-800 text-lg mt-1">이해할 수 없는 명령과 순종</h3>
+                        <p class="text-slate-400 text-xs mt-2 italic">선지자에게 임한 고통스러운 순종의 요구</p>
+                    </div>
+                    <div onclick="openCard('lect2')" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm transition cursor-pointer" onmouseover="this.style.backgroundColor='var(--primary-light)'" onmouseout="this.style.backgroundColor='white'">
+                        <span class="theme-text font-black text-[9px] tracking-widest">호세아 2:19-20</span>
+                        <h3 class="font-bold text-slate-800 text-lg mt-1">영원한 장가와 신실함</h3>
+                        <p class="text-slate-400 text-xs mt-2 italic">심판 너머에 있는 하나님의 회복의 약속</p>
+                    </div>
+                    <div onclick="openCard('lect3')" class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm transition cursor-pointer" onmouseover="this.style.backgroundColor='var(--primary-light)'" onmouseout="this.style.backgroundColor='white'">
+                        <span class="theme-text font-black text-[9px] tracking-widest">호세아 2:23</span>
+                        <h3 class="font-bold text-slate-800 text-lg mt-1">긍휼의 하나님, 내 백성이라</h3>
+                        <p class="text-slate-400 text-xs mt-2 italic">심판의 이름을 축복의 이름으로 바꾸심</p>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-footer">
+                <button onclick="scrollToSec(0)" class="btn-nav btn-prev">홈으로</button>
+                <button onclick="scrollToSec(2)" class="btn-nav btn-next">원어 학습 →</button>
+            </div>
+        </section>
+
+        <section class="slide-section" id="sec2">
+            <div class="section-content bg-slate-900 text-white">
+                <h2 class="text-xl font-black theme-text-light mb-8 italic" style="color: var(--primary-light)">성서 어휘 (Lexicon)</h2>
+                <div class="space-y-8">
+                    <div class="group">
+                        <div class="text-2xl font-black text-white flex items-baseline gap-2">다아트 <span class="theme-text text-xs font-mono tracking-tighter">#H1847</span></div>
+                        <div class="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Da'at | Knowledge</div>
+                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">단순한 정보의 습득이 아닌, 인격적인 관계와 경험을 통해 깊이 아는 것을 의미합니다. 하나님은 이스라엘이 지식이 없어 망한다고 탄식하셨습니다.</p>
+                    </div>
+                    <div class="group">
+                        <div class="text-2xl font-black text-white flex items-baseline gap-2">헤세드 <span class="theme-text text-xs font-mono tracking-tighter">#H2617</span></div>
+                        <div class="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Hesed | Steadfast Love</div>
+                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">변치 않는 하나님의 언약적 사랑과 자비입니다. 배반한 인간을 끝까지 포기하지 않으시고 찾아오시는 하나님의 인자하심을 상징하는 핵심 단어입니다.</p>
+                    </div>
+                    <div class="group">
+                        <div class="text-2xl font-black text-white flex items-baseline gap-2">에무나 <span class="theme-text text-xs font-mono tracking-tighter">#H530</span></div>
+                        <div class="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Emunah | Faithfulness</div>
+                        <p class="text-slate-400 text-sm mt-3 leading-relaxed">진실함과 신실함, 견고함을 뜻합니다. 하나님께서 우리에게 장가드실 때 보여주시는 태도이며, 인간이 하나님께 보여야 할 마땅한 반응이기도 합니다.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-footer bg-slate-900 border-slate-800">
+                <button onclick="scrollToSec(1)" class="btn-nav btn-prev">← 강해</button>
+                <button onclick="scrollToSec(3)" class="btn-nav btn-next">QT 묵상 →</button>
+            </div>
+        </section>
+
+        <section class="slide-section" id="sec3">
+            <div class="section-content theme-bg-light">
+                <h2 class="text-xl font-black theme-text-dark mb-6">QT 질문</h2>
+                <div class="space-y-3">
+                    <div class="bg-white p-5 rounded-[2rem] border shadow-sm theme-border" style="border-width: 1px; border-color: var(--primary-light)">
+                        <span class="text-[10px] font-black theme-text uppercase tracking-widest">Q1. 이해와 순종</span>
+                        <p class="text-sm font-bold text-slate-800 mt-2">나의 이성과 상식으로 도저히 이해되지 않는 하나님의 명령 앞에서 나는 어떤 반응을 보입니까?</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-[2rem] border shadow-sm theme-border" style="border-width: 1px; border-color: var(--primary-light)">
+                        <span class="text-[10px] font-black theme-text uppercase tracking-widest">Q2. 영적 음행</span>
+                        <p class="text-sm font-bold text-slate-800 mt-2">하나님보다 더 사랑하거나 의지하고 있는 '세상적인 우상'이 내 삶 속에 자리 잡고 있지는 않습니까?</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-[2rem] border shadow-sm theme-border" style="border-width: 1px; border-color: var(--primary-light)">
+                        <span class="text-[10px] font-black theme-text uppercase tracking-widest">Q3. 하나님 알기</span>
+                        <p class="text-sm font-bold text-slate-800 mt-2">단순히 종교적인 지식이 아니라, 삶의 현장에서 하나님과 깊이 사귀며 그분을 경험하고 있습니까?</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-[2rem] border shadow-sm theme-border" style="border-width: 1px; border-color: var(--primary-light)">
+                        <span class="text-[10px] font-black theme-text uppercase tracking-widest">Q4. 끝없는 사랑</span>
+                        <p class="text-sm font-bold text-slate-800 mt-2">자격 없는 나를 끝까지 사랑하시고 다시 신부로 맞아주시는 하나님의 '헤세드'를 오늘 어떻게 묵상하십니까?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-footer theme-bg-light" style="border-color: var(--primary-light)">
+                <button onclick="scrollToSec(2)" class="btn-nav btn-prev">← 어휘</button>
+                <button onclick="scrollToSec(4)" class="btn-nav btn-next">암송 & 저장 →</button>
+            </div>
+        </section>
+
+        <section class="slide-section" id="sec4">
+            <div class="section-content bg-white flex justify-center items-center text-center px-4">
+                <div class="w-full">
+                    <h2 class="text-xl font-black theme-text-dark mb-10 text-left">말씀 암송</h2>
+                    <p class="text-xl leading-relaxed font-bold text-slate-800 myeongjo border-y py-10">
+                        "내가 네게 <span class="masking">장가들어</span> 영원히 살되 공의와 정의와 <span class="masking">은총</span>과 긍휼히 여김으로 네게 장가들며 <span class="masking">진실함</span>으로 네게 장가들리니 네가 <span class="masking">여호와</span>를 알리라"
+                    </p>
+                    <p class="mt-8 text-[10px] text-slate-400 font-bold uppercase tracking-widest">Touch to Reveal Words</p>
+                </div>
+            </div>
+            <div class="nav-footer">
+                <button onclick="scrollToSec(3)" class="btn-nav btn-prev">← QT</button>
+                <button onclick="window.print()" class="btn-nav btn-next">전체 PDF 저장</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="lect1" class="overlay" onclick="closeCard('lect1')">
+        <div class="detail-card" onclick="event.stopPropagation()">
+            <h3 class="text-2xl font-black text-slate-900 mb-6 myeongjo">이해할 수 없는 명령과 순종</h3>
+            <div class="text-slate-600 text-sm leading-relaxed space-y-4">
+                <p>하나님께서는 호세아 선지자에게 음란한 여인 고멜을 아내로 맞이하라는 충격적인 명령을 내리십니다. 이는 거룩을 생명으로 여기는 선지자에게 도저히 이해할 수 없는 모순적인 요구였습니다. 그러나 호세아는 자신의 감정이나 상식으로 하나님께 따지지 않고 묵묵히 그 말씀에 순종하며 나아갑니다. 아담과 하와로부터 시작된 인류의 비극이 불순종이었음을 상기할 때, 호세아의 순종은 회복의 시작을 의미합니다. 참된 지혜는 모든 것을 다 알아서 순종하는 것이 아니라, 다 알지 못해도 하나님을 신뢰하기에 발을 내딛는 것입니다.</p>
+                <p>우리의 신앙생활에서도 하나님의 말씀이 때때로 부당해 보이고 우리의 자존심을 건드릴 때가 있습니다. 하지만 똑똑한 멘토가 멘티를 기다려주듯, 하나님께서는 우리를 향한 거대한 구원 계획 속에서 인내하며 순종의 기회를 주십니다. 순종은 곧 내가 살고 공동체를 살리는 생명의 통로가 됩니다. 호세아의 고통스러운 가정이 곧 이스라엘을 향한 하나님의 아픈 마음을 보여주는 상징이었음을 깨달아야 합니다. 이해되지 않는 순간에도 하나님께 대한 신뢰를 잃지 않는 것이 진정한 영성입니다.</p>
+            </div>
+            <button onclick="closeCard('lect1')" class="mt-10 w-full py-4 text-white rounded-2xl font-bold" style="background-color: var(--primary-dark)">확인 완료</button>
+        </div>
+    </div>
+
+    <div id="lect2" class="overlay" onclick="closeCard('lect2')">
+        <div class="detail-card" onclick="event.stopPropagation()">
+            <h3 class="text-2xl font-black text-slate-900 mb-6 myeongjo">영원한 장가와 신실함</h3>
+            <div class="text-slate-600 text-sm leading-relaxed space-y-4">
+                <p>이스라엘의 타락은 하나님을 떠난 영적 간음의 상태였으며, 이는 언약 관계의 파기를 의미했습니다. 그럼에도 불구하고 하나님께서는 "내가 네게 장가들어 영원히 살겠다"고 선포하시며 다시금 언약을 갱신하십니다. 하나님이 장가드실 때 가져오시는 예물은 공의와 정의, 그리고 은총과 긍휼입니다. 이는 인간의 힘으로는 결코 도달할 수 없는 거룩한 사랑의 선물입니다. 배반한 신부를 향해 변치 않는 사랑을 고백하시는 하나님의 신실하심이 돋보이는 장면입니다.</p>
+                <p>영원히 살겠다는 약속은 단순히 시간의 길이를 말하는 것이 아니라, 결코 변하지 않는 관계의 질적 깊이를 뜻합니다. 우리가 연약하여 다시 넘어지고 주님을 배반할 때에도, 하나님의 장가드심은 취소되지 않습니다. 하나님께서는 진실함(에무나)으로 우리에게 다가오시며, 결국 우리가 여호와를 알게 되기를 원하십니다. 이 사랑을 깨닫는 것이야말로 성도가 누리는 가장 큰 복이며 구원의 핵심입니다. 주님은 우리를 단순한 백성이 아니라 사랑하는 신부로 대우하십니다.</p>
+            </div>
+            <button onclick="closeCard('lect2')" class="mt-10 w-full py-4 text-white rounded-2xl font-bold" style="background-color: var(--primary-dark)">확인 완료</button>
+        </div>
+    </div>
+
+    <div id="lect3" class="overlay" onclick="closeCard('lect3')">
+        <div class="detail-card" onclick="event.stopPropagation()">
+            <h3 class="text-2xl font-black text-slate-900 mb-6 myeongjo">긍휼의 하나님, 내 백성이라</h3>
+            <div class="text-slate-600 text-sm leading-relaxed space-y-4">
+                <p>심판의 상징이었던 이름들이 축복의 언어로 바뀌는 놀라운 반전이 일어납니다. '로루하마'(긍휼히 여김을 받지 못하는 자)가 '루하마'(긍휼히 여김을 받는 자)가 되고, '로암미'(내 백성이 아닌 자)가 '암미'(내 백성)가 됩니다. 이는 인간의 반역보다 하나님의 긍휼이 훨씬 더 크심을 보여주는 확실한 증거입니다. 하나님은 무조건적인 사랑으로 깨진 관계를 회복시키시고 새로운 정체성을 부여하십니다. 우리는 하나님의 긍휼 없이는 단 한 순간도 존재할 수 없는 존재들입니다.</p>
+                <p>하나님께서는 땅에 심으신 씨앗처럼 우리를 번성케 하시고, 우리가 하나님을 향해 "주는 내 하나님이십니다"라고 고백하게 만드십니다. 이 고백은 억지로 시켜서 하는 것이 아니라, 하나님의 사랑에 감격하여 터져 나오는 반응이어야 합니다. 호세아서의 결론은 결국 하나님의 포기하지 않는 사랑이 승리한다는 것입니다. 망할 수밖에 없던 이스라엘이 하나님의 긍휼로 다시 일어섰듯, 우리도 주님의 긍휼 안에서 소망을 발견합니다. 하나님의 사랑은 우리의 허물보다 훨씬 깊고 넓습니다.</p>
+            </div>
+            <button onclick="closeCard('lect3')" class="mt-10 w-full py-4 text-white rounded-2xl font-bold" style="background-color: var(--primary-dark)">확인 완료</button>
+        </div>
+    </div>
+
+    <script>
+        function scrollToSec(idx) {
+            const container = document.getElementById('app');
+            const target = document.getElementById('sec' + idx);
+            if(target) { container.scrollTo({ left: target.offsetLeft, behavior: 'smooth' }); }
+        }
+        function openCard(id) { document.getElementById(id).classList.add('active-overlay'); }
+        function closeCard(id) { document.getElementById(id).classList.remove('active-overlay'); }
+        document.querySelectorAll('.masking').forEach(el => {
+            el.addEventListener('click', () => el.classList.toggle('revealed'));
+        });
+    </script>
+</body>
+</html>
